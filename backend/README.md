@@ -8,7 +8,7 @@ Docker and the Docker Compose plugin must be installed. From this directory, opt
 docker compose up --build
 ```
 
-Compose starts PostgreSQL, waits for it to become healthy, applies Prisma migrations, and starts the API on <http://localhost:3000>. Set `BACKEND_PORT` in `.env` to use a different host port. PostgreSQL data is kept in the `postgres_data` volume.
+Compose starts PostgreSQL, waits for it to become healthy, applies Prisma migrations, and starts the API on <http://localhost:4000>. Set `BACKEND_PORT` in `.env` to use a different host port. PostgreSQL data is kept in the `postgres_data` volume.
 
 The default database credentials and `JWT_SECRET` are for local development only. Replace them before exposing the service. Cloudinary and email settings are optional for features that use those integrations.
 
