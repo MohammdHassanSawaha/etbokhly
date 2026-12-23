@@ -5,7 +5,7 @@ import mealRoute from './routes/mealRoute.js'
 import homeRoute from './routes/homeRoute.js'
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 4000;
 
 app.use(express.json());
 

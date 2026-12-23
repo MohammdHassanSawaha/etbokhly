@@ -12,7 +12,7 @@ import followRoute from "./routes/followRoute.js"
 import ratingRoute from "./routes/ratingRoute.js"
 //import orderRoute from './routes/orderRoute.js'
 //import { prisma } from "./lib/prisma"
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 4000;
 
 const app = express();
 
