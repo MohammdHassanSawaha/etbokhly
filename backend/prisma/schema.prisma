@@ -68,10 +68,10 @@ model User {
 
   meals Meal[] @relation("Offers")
 
-  likes    Like[]
-  comments Comment[]
-  orders     Order[] @relation("CustomerOrders")
-  chefOrders Order[] @relation("ChefOrders")
+  likes      Like[]
+  comments   Comment[]
+  orders     Order[]   @relation("CustomerOrders")
+  chefOrders Order[]   @relation("ChefOrders")
 
   following Follow[] @relation("Follower")
   followers Follow[] @relation("Following")
@@ -108,7 +108,7 @@ model Meal {
   pendingPhoto            String?
   pendingPrice            Decimal?           @db.Decimal(10, 2)
   pendingContent          String?
-  pendingTagIds            Json?
+  pendingTagIds           Json?
   price                   Decimal            @db.Decimal(10, 2)
   content                 String
 
@@ -183,19 +183,19 @@ model Comment {
 model Order {
   id String @id @default(uuid()) @db.Uuid
 
-  userId        String        @map("user_id") @db.Uuid
-  chefId        String?       @map("chef_id") @db.Uuid
-  status        OrderStatus?
-  paymentStatus PaymentStatus @default(unpaid) @map("payment_status")
-  total         Decimal       @db.Decimal(10, 2)
-  note          String?
+  userId          String        @map("user_id") @db.Uuid
+  chefId          String?       @map("chef_id") @db.Uuid
+  status          OrderStatus?
+  paymentStatus   PaymentStatus @default(unpaid) @map("payment_status")
+  total           Decimal       @db.Decimal(10, 2)
+  note            String?
   rejectionReason String?
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user  User  @relation("CustomerOrders", fields: [userId], references: [id], onDelete: Cascade)
-  chef  User? @relation("ChefOrders", fields: [chefId], references: [id], onDelete: Cascade)
+  user  User        @relation("CustomerOrders", fields: [userId], references: [id], onDelete: Cascade)
+  chef  User?       @relation("ChefOrders", fields: [chefId], references: [id], onDelete: Cascade)
   items OrderItem[]
 
   @@index([userId])

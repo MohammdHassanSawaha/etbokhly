@@ -23,11 +23,18 @@ COPY package*.json ./
 # Install all dependencies
 RUN npm ci
 
-# Copy application source
-COPY . .
+# Only send application files to the build stage.
+COPY *.ts tsconfig.json ./
+COPY lib ./lib
+COPY modules ./modules
+COPY utils ./utils
+COPY prisma ./prisma
+COPY tests ./tests
 
 # Generate Prisma Client
 RUN npx prisma generate
+RUN npm run typecheck
+RUN npm test
 
 
 # ==========================================
@@ -45,15 +52,15 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install production dependencies only
-RUN npm ci --omit=dev \
+RUN npm ci --omit=dev --omit=peer \
     && npm cache clean --force
 
 # Copy application source
 COPY --from=build --chown=node:node /app/script.ts ./script.ts
-COPY --from=build --chown=node:node /app/controllers ./controllers
-COPY --from=build --chown=node:node /app/routes ./routes
+COPY --from=build --chown=node:node /app/app.ts ./app.ts
 COPY --from=build --chown=node:node /app/utils ./utils
 COPY --from=build --chown=node:node /app/lib ./lib
+COPY --from=build --chown=node:node /app/modules ./modules
 
 # Copy generated Prisma Client
 COPY --from=build --chown=node:node /app/generated ./generated

@@ -60,7 +60,7 @@ Etbokhly allows authenticated users to perform actions based on their role:
 
 **Backend**
 
-- 🟩 Node.js (runtime)
+- 🟩 Node.js, TypeScript and Zod
 - 🚀 Express.js (framework)
 - 🧩 Prisma (ORM)
 - 🗄️ PostgreSQL (Neon)
@@ -81,22 +81,37 @@ frontend/
 └── styles/        # Global CSS & Tailwind configuration
 
 backend/
-├── controllers/       # auth, user, meal, order, chef, admin, tag…
-├── routes/            # user, meal, order, chef, admin, tag…
+├── modules/           # Feature routes, Zod schemas, controllers, services and repositories
 ├── lib/               # Prisma client
-├── utils/             # catchAsync, appError, pagination, cloudinary, email
+├── utils/             # HTTP errors, validation, pagination, uploads and email
+├── tests/             # API integration tests with PGlite
 ├── prisma/            # schema.prisma & migrations
-└── server.js          # Express application entry point
+├── app.ts             # Express application and route registration
+└── script.ts          # HTTP server entry point
 ```
 
 ## 🚀 How to Run
 
-### Backend
+### Backend with Docker
+
+Use the [Docker Hub image](https://hub.docker.com/r/mohammadhassansawaha/etbokhly-backend/tags) with an existing PostgreSQL database. Follow the [backend setup guide](backend/README.md#run-the-docker-hub-image) to configure `backend/.env` and apply migrations. Compose runs the API on port 4000.
 
 ```bash
 cd backend
-npm install
+docker compose pull api
+docker compose up -d --no-build --wait api
+curl -fsS http://localhost:4000/health
+```
+
+### Backend from source
+
+```bash
+cd backend
+# Set DATABASE_URL and JWT_SECRET in .env as described in backend/README.md
+npm ci
 npx prisma generate
+npm run typecheck
+npm test
 npm run dev
 ```
 
