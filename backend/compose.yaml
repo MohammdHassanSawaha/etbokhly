@@ -1,11 +1,10 @@
-
 services:
   api:
     build:
       context: .
       dockerfile: Dockerfile
 
-    image: mohammadhassansawaha/etbokhly-backend:1.0.0
+    image: mohammadhassansawaha/etbokhly-backend:1.1.0
 
     container_name: etbokhly-container
 

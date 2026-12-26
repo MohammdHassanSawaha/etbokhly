@@ -1,12 +1,9 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client.js";
+import { z } from "zod";
 
-const connectionString = process.env.DATABASE_URL;
-
-if (!connectionString) {
-    throw new Error("DATABASE_URL is not configured");
-}
+const connectionString = z.url({ protocol: /^postgres(ql)?$/ }).parse(process.env.DATABASE_URL);
 
 const adapter = new PrismaPg({ connectionString });
 

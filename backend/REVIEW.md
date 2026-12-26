@@ -1,0 +1,26 @@
+# Backend logic review
+
+## Fixed during the TypeScript migration
+
+| Previous behavior                                                                                                                                           | Change                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The admin seed contained a fixed email and password.                                                                                                        | `prisma/createAdmin.ts` reads credentials from the environment. Rotate the password of any admin account created with the old seed. Deleting the source does not remove it from Git history.             |
+| Signup, login, account reads and some admin operations returned full user records, including password hashes and reset fields.                              | Authentication responses omit credential fields. User and admin queries select only profile fields.                                                                                                      |
+| Any authenticated user could submit another account's ID and arbitrary Prisma update fields, including role and password hash.                              | Account access requires ownership or admin rights. A strict Zod schema allows only profile fields.                                                                                                       |
+| Password requirements differed across signup, change and reset. Reset URLs used the incoming Host header and concurrent requests could reuse a reset token. | Shared validation, a configured API origin, and a conditional update enforce single-use reset tokens. Password changes also invalidate older sessions.                                                   |
+| Any chef could update or delete another chef's meals. Direct tag changes bypassed review, and likes or meal tags could expose unpublished meals.            | Owner checks, publication filters and role checks protect these paths. For published meals, chefs submit tag changes through `PATCH /chef/:id` with `tagIds`.                                            |
+| Admins could promote an account without a pending application. A newer meal edit could be overwritten during approval.                                      | Chef decisions require a pending customer application. Meal updates check the version read and apply approved tags in the same transaction.                                                              |
+| Submitted orders could be edited like carts. Status updates could submit unpaid carts, and checkout accepted meals that had become unavailable.             | Edits require an unpaid cart. Checkout checks availability, recomputes totals using decimal prices and submits each chef's order in a transaction. Chef actions check ownership and the previous status. |
+| Cascading deletes could erase order items or orders.                                                                                                        | The API blocks deletion of meals and users linked to carts or orders. The database still has cascading foreign keys, so direct SQL deletes bypass these checks.                                          |
+| The Compose guide promised a PostgreSQL container and automatic migrations.                                                                                 | The guide matches the existing API-only Compose configuration.                                                                                                                                           |
+
+## Decisions still needed
+
+- **Payment tracking.** The app describes payment at pickup. The existing database uses `unpaid` for a cart and `paid` immediately after checkout. This remains compatible with existing clients. A separate submission state and a payment confirmation event would be needed to track actual money received.
+- **Logout.** The API clears a cookie while authentication uses bearer tokens. A copied token remains valid until expiry or a password change. Server-side revocation would require persistent session state or token versioning.
+- **Contact visibility.** Public chef pages show email, phone and location. Confirm that chefs intend to publish those details.
+- **Order retention.** An ordered meal cannot currently be removed from the menu by deleting it. An archive flag would let a chef retire a meal while keeping history intact.
+
+## Verification notes
+
+The API tests cover real Express routes, Prisma queries and migrated tables in PGlite. They do not verify a live SMTP server, Cloudinary or a deployed Docker container. The installed Prisma PostgreSQL adapter emits a `pg` deprecation warning about overlapping queries during a transaction. Recheck adapter compatibility before upgrading to pg 9.
